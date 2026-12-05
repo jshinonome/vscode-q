@@ -1,3 +1,25 @@
+## 5.1.1
+
+### Features
+
+- Show kdb+ data types beneath Grid column names.
+- Add Copy CSV to the Grid toolbar using the same CSV output as Download Data.
+
+### Bug fixes
+
+- Keep q comments separate from code when formatting statements with missing semicolons, including files with CRLF line endings.
+- Account for spaces inside quoted strings when wrapping long nested q conditionals.
+
+## 5.1.0
+
+### Maintenance
+
+- update npm dependencies with npm-check-updates, retaining compatible TypeScript, Babel, and VS Code typings
+- require VS Code 1.142 or newer
+- refresh bundled Grid, Plotly, and Visualization assets with `update_assets.sh`
+- migrate Visualization to Perspective 5 and its replacement charts package
+- migrate q-lang-server macOS wheel builds to macOS 26 for Intel and Apple Silicon
+
 ## 5.0.5
 
 ### Features
