@@ -22,7 +22,7 @@
 - qls warns when the first qSQL `where` condition on a known partitioned table filters rows before selecting partitions. It uses the connected process’s partition field and refreshes the warning when you switch processes.
 - Notebook export preserves q source, including namespace commands. Run All skips removed cells and stops submitting cells after the notebook closes. Chart directives are checked before sending the query. Notebook tables retain timestamp nanoseconds and display typed temporal nulls.
 - The q Console highlights process names, timings, query and result boundaries, and error stack frames. Truncated values no longer affect the highlighting of subsequent output.
-- Update qls to 2.0.0 and the jkdb connection driver to 2.0.1.
+- Update qls to 2.0.1 and the jkdb connection driver to 2.0.1. The qls 2.0.1 release includes the document outline module omitted from the 2.0.0 source tag.
 - Edit process tags as removable badges. Their order sets the folder path in the Processes sidebar.
 
 - Run queries concurrently on different q processes. Labeled agent queries and notebook runs keep their original target when the editor switches connections.
