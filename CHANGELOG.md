@@ -1,3 +1,89 @@
+## 6.0.0
+
+- Visualization preserves wide long identifiers, loads q character columns, and formats UTC timestamps and split columns correctly. Grid retains row-number sorting across different query schemas and loads nested table rows one page at a time. Process Config preserves re-entered legacy tags and restores the generated label when a custom label is cleared.
+
+- Run Block keeps the q process or terminal selected when you invoke it. Editing or closing the source document, closing the terminal, or reconnecting the target process during lookup discards the pending block. qls checks the requested document version before returning executable code.
+
+- Unwrapped queries retain kdb+ vector types, including for empty vectors. Dictionaries with a key named `constructor` display in the grid, and raw strings beginning with `3RR0R` display as query results.
+- Grid CSV exports preserve both columns when a result contains `i`. The generated column is labeled `row index`, byte cells use two hexadecimal digits, and opening a filtered or sorted cell shows its original row number.
+
+- Process Explorer previews and queries use the latest available partition for tables partitioned by date, month, year or integer. The preview row limit applies within that partition. Refreshes send qls each table’s columns without declaring those names as global variables.
+- Run Block steps between statements on the same line, skips block comments, and seeks directly to the cursor’s line in large files. Unsaved q and k documents support formatting and block execution. Send Selection to Terminal preserves the source dialect and multiline expressions.
+- Run File in Terminal supports paths with spaces and per-folder terminal settings. Absolute process preload paths work without an open folder. Relative preload paths are searched in workspace order. Process configuration imports validate all entries before saving and accept older string ports.
+- Set `q-lang-server.executablePath` in User Settings to choose a qls binary. The extension replays live process metadata after a language server restart.
+- qls reuses line offsets during bulk edits, warns about repeated named function parameters and preserves adjacent typed literals when formatting subtraction.
+
+- Large text and JSON notebook outputs use lossless gzip compression on save. Disable `q-notebook.cfg.compressOutputs` to write plain output data.
+
+- Notebook tables render hexadecimal bytes and vector cells, and newly saved numeric columns preserve q nulls and infinities. Identical q and fallback JSON outputs share one copy on disk. A query that finishes after its cell is deleted or its notebook closes discards the result.
+
+- Explore saved notebook charts offline with hover, zoom and pan. New chart outputs share repeated axes and limit large results to a preview of up to 10,000 plotted points.
+
+- qls warns when the first qSQL `where` condition on a known partitioned table filters rows before selecting partitions. It uses the connected process’s partition field and refreshes the warning when you switch processes.
+- Notebook export preserves q source, including namespace commands. Run All skips removed cells and stops submitting cells after the notebook closes. Chart directives are checked before sending the query. Notebook tables retain timestamp nanoseconds and display typed temporal nulls.
+- The q Console highlights process names, timings, query and result boundaries, and error stack frames. Truncated values no longer affect the highlighting of subsequent output.
+- Update qls to 2.0.0 and the jkdb connection driver to 2.0.1.
+- Edit process tags as removable badges. Their order sets the folder path in the Processes sidebar.
+
+- Run queries concurrently on different q processes. Labeled agent queries and notebook runs keep their original target when the editor switches connections.
+- Run Block preserves physical newlines and follows explicit `q)` and `k)` modes across statements on the same line. Escaped quotes and slash characters stay inside strings. Multiline strings from CRLF files have the same bytes as when loaded by native q.
+- K signature help and parameter hints follow physical newlines inside bracket calls, including empty projection slots. Nested calls show the signature for the argument list containing the cursor.
+- Workspace indexing reads UTF-8 and BOM-marked UTF-16 scripts with the same coordinates as editor buffers. Replacing a script with undecodable data clears its stale definitions.
+- Semantic highlighting supports visible ranges and token deltas. Editing an incomplete q or k file produces the same outline as reopening it.
+- Completion offers namespaces after `\d ` and columns after a qSQL clause keyword when the source table is known.
+- Switching directly between `\d` namespaces works with formatting, navigation, and diagnostics in q and k. A bare `\d` reports the current namespace without a syntax diagnostic. Reachability diagnostics distinguish a direct `exit` call from passing `exit` as a function or using it in an alternate branch.
+- Workspace symbol search ranks exact names and namespace members before partial matches. Go to Definition and parameter hints look up globals by declaring file. Standalone clients can configure source include and ignore patterns independently.
+- qSQL built-in usage retains commas in examples. Offline analysis recognizes documented globals such as `.Q.K`, and table copies with a comment before the assignment operator keep their source columns.
+
+- qSQL column hovers and completions show types from literal table declarations while offline, including typed empty columns such as `` `timestamp$() ``. Completion after `where ` finds tables and copies declared earlier in the same file.
+- qls recognizes qSQL row limits and ordering such as `select[n;>qty]`. Navigation and rename distinguish the limit variable from the sort column. Dictionary diagnostics distinguish an adjacent subtraction from a vector of signed atoms.
+- Multi-cursor selections and other position lookups reuse a line index for the current open document. CRLF and UTF-16 ranges use the same character boundaries as incremental edits.
+- Fold multiline q and k expressions, namespace sections, consecutive comments and script loads from the editor gutter.
+- The k formatter preserves physical lines inside expressions, including lists, function bodies and long symbol vectors. The q formatter keeps comments inside parameter lists and after an explicit return, and measures formatted spacing when wrapping calls and lists. Long symbol lists following an expression such as `count` wrap in a single formatting pass.
+- Formatting preserves arguments and empty projection slots when a comment touches a call bracket. In k calls, it preserves line breaks that separate arguments. Comments around a dictionary’s `!`, on qSQL clauses, and before `if`, `do`, or `while` conditions also survive formatting.
+- Formatting preserves the difference between `12:00:00-00:30:00` (subtraction) and `12:00:00 -00:30:00` (a vector). Inline comments in list and table literals keep subsequent items, columns, and closing delimiters on separate lines.
+- Formatting preserves function return values, including when the final expression has a trailing semicolon or comment. Format Document and Format Selection both format namespace blocks, preserve ignored statements and CRLF line endings, and return zero edits for already formatted code.
+- Go to Definition, Find References, and Rename recognize literal symbol lookups on tables and their copies. Renaming a column preserves the backtick and leaves keyed-table row keys intact.
+- F12, Find References, and F2 follow top-level table copies such as `snapshot:trade` to the column declaration in effect when the copy was made. Column rename declines queries whose table source is uncertain.
+- Completion inside a literal `\l` path suggests q and k scripts. Paths distinguish duplicate filenames and use the connected local process’s working directory when available.
+
+- F2 renames columns declared in workspace table literals and updates qSQL references to the same table, including keyed columns and `update` targets.
+- Renaming or moving a q or k script in VS Code offers corresponding edits to literal `\l` paths that resolve uniquely.
+
+- qls shows comments immediately above a function in hover, completion details, and signature help, including through aliases and projections.
+- Quick Fix suggests a spelling correction when an unknown identifier has one close match in scope.
+- Go to Definition opens literal `\l` script paths. For relative paths, VS Code uses the connected local q process’s current directory when available and offers workspace matches otherwise.
+
+- qls shows parameter-name inlay hints on literal arguments of known bracket calls and projections. Expand Selection follows q and k syntax through nested calls, expressions, and functions.
+
+- Rename preserves table column names when renaming an input vector, including key columns and qualified vectors.
+- Unused-local diagnostics follow function scope when a global shares the same name.
+- Outline groups declarations by namespace and nests locals under their functions.
+
+- Go to Definition finds possible global writes inside functions, including across files. Indexed assignment now counts index expressions such as `i` in `xs[i]:v` as reads when checking for unused parameters and unknown names.
+- Signature help, hover, and completion details show the remaining parameters of q and k projections, including chained projections.
+
+- Add incoming and outgoing Call Hierarchy for direct q and k function calls across workspace files.
+- Completion follows the active namespace and supports dotted prefixes. Function hover and completion details show implicit and explicit signatures, and built-in completions include usage.
+- Query Block and Send Block to Terminal run the statement under the cursor in its source namespace and restore the caller’s namespace afterward. Both commands recognize namespace changes in CRLF files.
+- Signature help appears as soon as you type the opening bracket of a known function and advances as you type argument separators. Functions such as `{x*y}` show their implicit parameters.
+- Go to Definition, Find References, Rename, and diagnostics follow successive `\d` commands. A function in a named namespace now reports a missing global even when the root has a variable with the same name.
+- Unused-variable diagnostics and parameter highlighting follow qSQL column precedence and update when a workspace or process table’s columns change.
+- Go to Definition and document highlights respect function scope. Find References honors the editor’s option to exclude declarations.
+- qls refreshes diagnostics in affected open files when global names appear or disappear in the workspace or the connected process.
+- Add Quick Fixes for missing semicolons and unused q parameters. Hover shows workspace function signatures and locations, plus source tables and available kdb+ types for qSQL columns.
+- qls accepts incremental editor changes and reuses the cached syntax tree for ranged edits.
+
+- Add **Format Selection** for q and k, including expressions inside functions.
+- qls resolves rename and reference requests by function scope and namespace, preserves the backtick on qualified symbol literals, and leaves known qSQL columns intact during variable renames. Rename reports a conflict if the new name would refer to another binding.
+- qls honors each workspace folder’s source globs, skips excluded directory trees during indexing, and updates the index when settings, folders, or files change. **q: Language Server Status** reports invalid patterns and their scope. Open buffers keep their unsaved contents.
+- Go to Definition on a qSQL column opens its declaration in a workspace table literal, including key columns. Find References works from either the declaration or a query and finds reads of that table’s column across files.
+- Signature help follows function scope and namespaces. Calls through an unknown function parameter no longer show hints from a same-named global.
+- Workspace references and rename skip syntax trees that do not mention the requested name.
+- Completion suggests parameters and locals from the innermost function. In qSQL, columns of the named source table appear first, using Process Explorer metadata or table literals in the workspace.
+- qls reuses the previous syntax tree when editing q and k documents to reduce the time to diagnostics.
+- qls reuses lint analysis for unchanged functions in open files and skips redundant indexing during workspace rescans and process refreshes.
+
 ## 5.2.0
 
 - Reorganize the Grid toolbar, show result statistics in the footer, and retain filters and chart settings when refreshing compatible results. Polling follows the connection that produced the result.

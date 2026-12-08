@@ -4,7 +4,7 @@
 
 1. Open the **q Professional** activity bar panel and add a process (**Add Process**).
 2. Run **Connect to Process** from the Command Palette (<kbd>ctrl</kbd>+<kbd>shift</kbd>+<kbd>p</kbd>).
-3. Open a `.q` or `.k` file and press <kbd>ctrl</kbd>+<kbd>r</kbd> to query the current selection.
+3. Open a `.q` file and press <kbd>ctrl</kbd>+<kbd>r</kbd> to query the current selection.
 
 Use **Switch Query Mode** to change between Console, Grid, and Visualization output.
 
@@ -31,24 +31,33 @@ Powered by [tree-sitter](https://tree-sitter.github.io/tree-sitter/). Works offl
 - **Linter** and **formatter**
 - Rename symbol (<kbd>F2</kbd>)
 - Go to definition (<kbd>F12</kbd>)
+- Press **F12** on a script in `\l pricing.q` to open it using the connected local process’s directory or choose from matching workspace files.
+- Type `\l pri` to complete a script filename. In qSQL, column navigation and rename follow top-level table copies such as `snapshot:trade`.
+- F12, Shift+F12, and F2 also work on literal column lookups such as ``trade[`price]``. On a keyed table, a single symbol selects a row by key.
+- Renaming a q or k script in Explorer offers to update matching `\l` paths. In qSQL, press **F2** on a column to rename its workspace declaration and uses in queries against that table.
 - Go to references (<kbd>shift</kbd>+<kbd>F12</kbd>)
 - Workspace symbol (<kbd>ctrl</kbd>+<kbd>T</kbd>)
 - Document highlight and document symbol (<kbd>ctrl</kbd>+<kbd>shift</kbd>+<kbd>O</kbd>)
-- Completion (local identifiers, kdb+ process symbols, column names)
-- Completion resolve, signature help, semantic highlights, call hierarchy
+- Completion for local identifiers, namespace members, process symbols and qSQL columns. Select a function suggestion to see its signature or built-in usage.
+- Parameter-name inlay hints for literal arguments, including projected calls
+- **Expand Selection** and **Shrink Selection** for nested q and k expressions
+- Signature help, function hover and semantic highlights
+- Comments immediately above a function appear in hover, completion details, and signature help. **Quick Fix** can correct a misspelled identifier when it has one close match in scope.
+- **Show Call Hierarchy** on a function to explore incoming and outgoing calls across workspace files.
 
 See the [changelog](https://github.com/jshinonome/vscode-q/blob/main/CHANGELOG.md).
 
 ## Configuration
 
-- **User settings:** <kbd>ctrl</kbd>+<kbd>,</kbd>, then filter by `q-pro`.
-- **Workspace settings:** Command Palette → `Preferences: Open Workspace Settings`, then filter by `q-pro`.
+- **User settings:** <kbd>ctrl</kbd>+<kbd>,</kbd>, then filter by `@ext:jshinonome.vscode-q`.
+- **Workspace settings:** Command Palette → `Preferences: Open Workspace Settings`, then filter by `@ext:jshinonome.vscode-q`.
 
 | configuration                               | type    | default value                          | description                                                                                        |
 | ------------------------------------------- | ------- | -------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | `q-lang-server.sourceFiles.includeGlob`     | array   | `["**/src/**/*.q","**/src/**/*.k"]`    | globs for source files to analyze                                                                  |
 | `q-lang-server.sourceFiles.ignoreGlob`      | array   | `["**/build/**","**/node_modules/**"]` | globs to exclude from analysis                                                                     |
 | `q-lang-server.trace.server`                | string  | `off`                                  | LSP trace level: `off`, `messages`, or `verbose`                                                   |
+| `q-lang-server.executablePath`              | string  | `''`                                   | full path to qls in User Settings, including Remote User Settings for a remote window                |
 | `q-processes.cfg.queryMode`                 | string  | `Console`                              | query mode: `Console`, `Grid`, or `Visualization`                                                  |
 | `q-processes.cfg.queryGridDecimals`         | number  | `3`                                    | decimal places in Grid mode                                                                        |
 | `q-discovery-server.cfg.refreshInterval`    | number  | `30`                                   | discovery server refresh interval (minutes)                                                        |
@@ -63,15 +72,17 @@ See the [changelog](https://github.com/jshinonome/vscode-q/blob/main/CHANGELOG.m
 | `q-output.cfg.consoleSize`                  | string  | `'50 160'`                             | console size for table output                                                                      |
 | `q-kuki.kukiRoot`                           | string  | `''`                                   | path to kuki root for additional built-in function analysis (defaults to `~/kuki` or `$KUKI_PATH`) |
 
-Process lists can be imported and exported via `kest.json` ([schema](schemas/kest.json)). kuki configuration uses `kuki.json` ([schema](schemas/kuki.json)).
+**Export Processes** writes a JSON array of connection configurations. The suggested filename is `q-server-cfg.json`. **Import Processes** validates the entire file before saving. If the extension detects a damaged saved configuration, it keeps a backup when you next save. kuki configuration uses `kuki.json` ([schema](schemas/kuki.json)).
 
 ## Language server
 
-The offline language server analyzes q and k files matched by `q-lang-server.sourceFiles.includeGlob`. To improve parsing accuracy, add `;` to mark the end of a statement when needed.
+The offline language server indexes q and k files matched by `q-lang-server.sourceFiles.includeGlob` and skips paths matched by `q-lang-server.sourceFiles.ignoreGlob`. In a multi-root workspace, set these in a folder’s `.vscode/settings.json` to override the workspace defaults for that folder. Changes take effect while the editor is running. Run **q-pro: Language Server Status** to see any invalid pattern and where it was configured.
+
+In a qSQL query, press **F12** on a column to open its declaration in an indexed table literal. For example, `select price from trade` can lead directly to `price` in `trade:([]price:10 20)`. To improve parsing accuracy, add `;` to mark the end of a statement when needed.
 
 ### Installation
 
-The extension starts the `qls` binary from your `PATH` — without it, the linter, formatter, and navigation features are unavailable. Install it from [PyPI](https://pypi.org/project/q-lang-server/):
+The extension finds `qls` on your `PATH` by default. You can also set `q-lang-server.executablePath` to the full binary path, for example when using a Python virtual environment. Install qls from [PyPI](https://pypi.org/project/q-lang-server/).
 
 ```bash
 pip install q-lang-server
@@ -82,6 +93,8 @@ uv tool install q-lang-server
 Then reload the window (`Developer: Reload Window`). The same binary works with any LSP client (for example [chili-neovim](https://github.com/jshinonome/chili-neovim)).
 
 ### Linter and formatter directives
+
+To format part of a q or k file, select one or more expressions and run **Format Selection** from the Command Palette.
 
 - `// q-lang-server-ignore-linter` — ignore linter for the following block
 - `// q-lang-server-ignore-formatter` — ignore formatter for the following block
@@ -98,18 +111,26 @@ Files with the `.qnb` extension use the notebook feature. Output format follows 
 
 Per-cell directives can override the global query mode: `// @console`, `// @grid`, `// @chart <type>`.
 
+**Export Notebook as q Script** writes the q cells in order with a blank line between them. It preserves each cell’s source, including comments and commands such as `\d .desk`. Markdown cells and outputs are omitted.
+
 Use `// @grid 5` on the first line to preview up to five rows. For a longer result, the table shows the first three and last two rows, their original row numbers and the number omitted. The default preview is ten rows.
+
+Large saved outputs use lossless gzip compression and reopen offline. q source and Markdown stay readable in the `.qnb` file. The serializer considers text and JSON outputs of 32 KiB or more and keeps the compressed form when it saves at least 10% after Base64 encoding. Up to 256 MiB of original output per notebook can be stored this way. Additional outputs still save in the usual format.
+
+To share with a reader that predates compression, turn off `q-notebook.cfg.compressOutputs` and resave the notebook with the updated extension.
 
 ### Charts
 
-In Grid or Visualization mode, add a chart directive as the first comment in a cell and execute:
+To draw a chart in any query mode, put the chart directive on the first line of the cell. The notebook validates the chart type before it sends the query.
 
 ```
 // @chart lines
 ([] date: .z.D + til 10; price: 100?1.0)
 ```
 
-Chart types include `lines`, `bar`, `scatter`, `histogram`, `heatmap` and `surface`. Saved charts use the extension’s bundled Plotly renderer and reopen without querying the process.
+Chart types include `lines`, `bar`, `scatter`, `histogram`, `heatmap` and `surface`. Select **Explore chart** on a saved preview to hover, zoom, pan, or toggle a series. **Close interactive chart** returns to the static image. Both views use the saved data and work offline.
+
+New chart outputs store a shared axis once and save up to 10,000 plotted points across all series. Above that limit, line previews retain bucket endpoints and each series’ minimum and maximum. Large histograms count every finite returned value into common bins. Other chart types sample evenly across the result. The chart shows how many points or bins it saved. To inspect finer detail, narrow the q query and rerun the cell.
 
 Optional directives (one per line, after the chart type):
 
@@ -144,11 +165,11 @@ The tag icon indicates the environment.
 
 The header keeps **Unlimited Query** and **Unwrapped Query** together. A check mark shows which options are on. Unwrapped Query is available in Grid and Visualization modes. The **…** menu contains Import, Export, and Settings. Hover over a saved process to edit it or copy its label. Right-click to tag or delete it.
 
-### Process Explorer
+### q Explorer
 
 The **q Explorer** header shows the active process. **Preview** reads up to the configured number of table rows, list items, or dictionary entries (five by default). **Query** runs the full expression with the current query settings. Function previews show the cached definition.
 
-Use **Auto Refresh** to reload the object tree after each query. While a query runs, **Abort Query and Disconnect** closes the connection that submitted it. The **…** menu contains Disconnect and the editor query commands.
+Use **Auto Refresh** to reload the object tree after each query. You can switch to another process and run a query while the first process is busy. Each connection runs one user query at a time. Hover over **Querying** to see the running queries and their process labels. **Abort Query and Disconnect** lets you choose which connection to close when several are busy. The **…** menu contains Disconnect and the editor query commands.
 
 ### Query History
 
@@ -156,7 +177,7 @@ Each row shows the query's first line, its destination, and elapsed time. Hover 
 
 ### Discovery
 
-Expand **Discovery** to configure an HTTP or HTTPS endpoint returning a list of `{host, port, label}` records. Refresh a server to populate Processes. Its row shows the last refresh time and offers **Retry Discovery** after a failure. Use **… → Reload Server Configuration** to reread the local list of servers. The TLS checkbox configures connections to the discovered q processes.
+Expand **Discovery** to configure an HTTP or HTTPS endpoint returning a list of `{host, port, label}` records. Refresh a server to populate Processes. Its row shows the last refresh time and offers **Retry Discovery** after a failure. Use **… → Reload Discovery Server Configuration** to reread the local list of servers. The TLS checkbox configures connections to the discovered q processes.
 
 ## Query modes
 
@@ -164,7 +185,9 @@ Run **Switch Query Mode** from the Command Palette to cycle modes, or set `q-pro
 
 ### Visualization
 
-Powered by [perspective](https://perspective.finos.org/). Tables are shown in a webview; other result types still appear in the output channel. Table queries are limited to 10,000 rows by default. Click the **flame** icon in the Processes panel, or run **Toggle Unlimited Query**, to remove the limit. Note that Visualization supports millisecond timestamp precision only.
+Powered by [perspective](https://perspective.finos.org/). Tables open in a webview. Other result types appear in the output channel. Table queries are limited to 10,000 rows by default. Click the **flame** icon in the Processes panel, or run **Toggle Unlimited Query**, to remove the limit.
+
+K Datagrid displays timestamps in UTC with millisecond precision. Long columns support numeric charts and aggregates when all finite values fit within JavaScript’s safe integer range (±9,007,199,254,740,991). If a column contains a wider long, Visualization displays the entire column as decimal text to preserve every digit.
 
 ### Grid
 
@@ -188,7 +211,7 @@ Writes results to an output channel. Set **Console Size for Output** (`q-output.
 
 Use the Copilot `#qGrid` tool to run an agent query, show its result in the selected query mode, and return the result to the agent. The `#qQuery` tool returns results to the agent without opening a view. For the `q-processes.executeQuery` command, add `#qGrid` on a line by itself in the query to display the result; the marker is removed before the query is sent to q.
 
-Agent queries are disabled until you add a process to `q-processes.cfg.agentAllowedProcesses` in **User Settings**. Use its exact `tags,label` identifier, including the comma for an untagged process. Copilot tools require that identifier and show the query for confirmation. Use server-side read-only credentials for any process you enable.
+A labeled agent query uses the specified process independently of the process selected in the editor. Agent queries are disabled until you add a process to `q-processes.cfg.agentAllowedProcesses` in **User Settings**. Use its exact `tags,label` identifier, including the comma for an untagged process. Copilot tools require that identifier and show the query for confirmation. Use server-side read-only credentials for any process you enable.
 
 ## Commands
 
@@ -198,27 +221,28 @@ Find general commands under **q-pro** in the Command Palette (<kbd>ctrl</kbd>+<k
 | ------------------------------------ | ------------------------------------------------ |
 | Connect to Process                   | connect to the selected process                  |
 | Disconnect from Process              | disconnect from the active process               |
-| Switch Query Mode                    | cycle Console → Grid → Visualization             |
+| Reveal Active Process                | show the active connection in the Processes view |
+| Switch Query Mode                    | choose Console, Grid, or Visualization             |
 | Toggle Unlimited Query               | remove the 10,000-row table limit                |
 | Abort Query and Disconnect           | close the connection running the query           |
 | Add / Edit / Delete Process          | manage process entries                           |
-| Import / Export Processes            | load or save `kest.json`                         |
-| Tag Process                          | assign tags to a process                         |
+| Import / Export Processes            | load or save process configuration JSON                         |
+| Edit Process Tags                    | assign tags to a process                         |
 | Refresh Processes                    | reload the process list                          |
 | Add / Edit / Delete Discovery Server | manage discovery endpoints                       |
-| Reload Server Configuration          | reread the saved discovery endpoints             |
-| Refresh Process Explorer             | reload variables from the active process         |
+| Reload Discovery Server Configuration          | reread the saved discovery endpoints             |
+| Refresh q Explorer                   | reload variables from the active process         |
 | Toggle Auto Refresh                  | refresh Process Explorer after each query        |
 | Preview                              | run a preview query on a Process Explorer item   |
 | Insert Active Connection Label       | insert the active connection label at the cursor |
-| Export Notebook                      | export the current q notebook                    |
-| Run Code from Terminal               | execute code from an integrated terminal         |
-| Settings                             | open q-pro settings                              |
+| Export Notebook as q Script          | save the notebook’s q cells as a `.q` file       |
+| Run q File in Terminal               | start q with the selected file in a terminal     |
+| Open Extension Settings              | show settings contributed by this extension      |
 | Rerun on Original Process            | repeat a query on its recorded process           |
 
 ## Shortcuts
 
-Default keybindings (when editing q files):
+The default shortcuts apply in q editors. The two block shortcuts also work in k editors.
 
 | Shortcut                                      | Action                        |
 | --------------------------------------------- | ----------------------------- |
@@ -228,6 +252,8 @@ Default keybindings (when editing q files):
 | <kbd>ctrl</kbd>+<kbd>shift</kbd>+<kbd>q</kbd> | send current line to terminal |
 | <kbd>ctrl</kbd>+<kbd>shift</kbd>+<kbd>r</kbd> | send selection to terminal    |
 | <kbd>ctrl</kbd>+<kbd>shift</kbd>+<kbd>e</kbd> | send block to terminal        |
+
+With the cursor inside a function, **Query Current Block** and **Send Current Block to Terminal** run the complete function definition. Inside a namespace such as `\d .book`, they run just that statement in `.book` and restore the process’s previous namespace, including when the statement raises an error. Both commands preserve the source dialect and line breaks in multiline blocks.
 
 To customize shortcuts:
 
