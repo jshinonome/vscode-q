@@ -98,6 +98,8 @@ Files with the `.qnb` extension use the notebook feature. Output format follows 
 
 Per-cell directives can override the global query mode: `// @console`, `// @grid`, `// @chart <type>`.
 
+Use `// @grid 5` on the first line to preview up to five rows. For a longer result, the table shows the first three and last two rows, their original row numbers and the number omitted. The default preview is ten rows.
+
 ### Charts
 
 In Grid or Visualization mode, add a chart directive as the first comment in a cell and execute:
@@ -107,7 +109,7 @@ In Grid or Visualization mode, add a chart directive as the first comment in a c
 ([] date: .z.D + til 10; price: 100?1.0)
 ```
 
-Supported chart types: `lines`, `bar`, `scatter`, `histogram`, `heatmap`.
+Chart types include `lines`, `bar`, `scatter`, `histogram`, `heatmap` and `surface`. Saved charts use the extension’s bundled Plotly renderer and reopen without querying the process.
 
 Optional directives (one per line, after the chart type):
 
@@ -121,8 +123,8 @@ Optional directives (one per line, after the chart type):
 Limitations:
 
 - the first non-numeric column is used as the label
-- up to 9 series in line, bar, and histogram charts
-- up to 4 series pairs in scatter charts
+- up to 10 numeric series in line, bar, and histogram charts
+- up to 5 pairs of numeric columns in scatter charts
 
 See [examples/chart.qnb](examples/chart.qnb) for full examples.
 
@@ -132,27 +134,29 @@ Open the **q Professional** activity bar to access these views.
 
 ### Processes
 
-Lists configured processes; click to switch the active connection. Processes are grouped into a tree by tags.
+Click a process to make it active. Tag groups organize the connections, and row labels distinguish the active process from other connected processes.
 
-Tag colors:
+The tag icon indicates the environment.
 
-- green — `dev`, `development`
-- blue — `uat`
+- blue — `dev`, `development`
+- orange — `qa`, `uat`, `compute`, `cgm`
 - red — `prd`, `prod`
 
-Use **Import Processes** / **Export Processes** to share process lists via `kest.json`.
-
-### Discovery Server
-
-Configure a REST API endpoint that returns a list of `{host: string, port: number, label: string}`. Discovered processes appear in the Processes panel but are not saved to disk.
+The header keeps **Unlimited Query** and **Unwrapped Query** together. A check mark shows which options are on. Unwrapped Query is available in Grid and Visualization modes. The **…** menu contains Import, Export, and Settings. Hover over a saved process to edit it or copy its label. Right-click to tag or delete it.
 
 ### Process Explorer
 
-Lists variables defined on the active kdb+ process. Use **Preview** to run a short query against a variable (limited by `prevQueryLimit`).
+The **q Explorer** header shows the active process. **Preview** reads up to the configured number of table rows, list items, or dictionary entries (five by default). **Query** runs the full expression with the current query settings. Function previews show the cached definition.
+
+Use **Auto Refresh** to reload the object tree after each query. While a query runs, **Abort Query and Disconnect** closes the connection that submitted it. The **…** menu contains Disconnect and the editor query commands.
 
 ### Query History
 
-Records executed queries. Use **Rerun Query History** to repeat a past query.
+Each row shows the query's first line, its destination, and elapsed time. Hover for the full query and timestamp. **Rerun on Original Process** sends it back to that destination.
+
+### Discovery
+
+Expand **Discovery** to configure an HTTP or HTTPS endpoint returning a list of `{host, port, label}` records. Refresh a server to populate Processes. Its row shows the last refresh time and offers **Retry Discovery** after a failure. Use **… → Reload Server Configuration** to reread the local list of servers. The TLS checkbox configures connections to the discovered q processes.
 
 ## Query modes
 
@@ -166,37 +170,51 @@ Powered by [perspective](https://perspective.finos.org/). Tables are shown in a 
 
 Powered by [ag-grid-community](https://www.ag-grid.com/) and [plotly](https://plotly.com/javascript/). Tables are shown in a webview; other result types still appear in the output channel. Table queries are limited to 10,000 rows by default — use the **flame** icon or **Toggle Unlimited Query** to remove the limit. Grid supports nanosecond timestamp precision.
 
+Choose **Grid**, **Chart**, or **Grid & Chart** in the toolbar. **Dense rows** fits more rows on screen. **Pin** keeps the displayed result open while the next query opens another grid.
+
+![Full-width Grid toolbar with view controls on the left and Pin and CSV actions on the right](docs/images/grid-toolbar.png)
+
+In a narrow editor, open **More** for settings and CSV actions.
+
+![Compact Grid toolbar with Dense rows, Pin and More visible](docs/images/grid-toolbar-compact.png)
+
+The footer shows the visible row count, column count, row limit, source process, execution time, last update and polling status. **Copy CSV** and **Download CSV** include all rows that pass the grid filters, in their current sort order. The chart plots the full query result.
+
+Double-click a general-list cell or focus it and press **Enter** to inspect its contents. **Escape** goes back one level or closes the detail view. In **Settings**, choose chart axes or start polling the source process. Use **Pause** in the footer to stop polling.
+
 ### Console (default)
 
 Writes results to an output channel. Set **Console Size for Output** (`q-output.cfg.consoleSize`) to control table formatting. For non-table output, use `system "c rows columns"` in q.
 
 Use the Copilot `#qGrid` tool to run an agent query, show its result in the selected query mode, and return the result to the agent. The `#qQuery` tool returns results to the agent without opening a view. For the `q-processes.executeQuery` command, add `#qGrid` on a line by itself in the query to display the result; the marker is removed before the query is sent to q.
 
+Agent queries are disabled until you add a process to `q-processes.cfg.agentAllowedProcesses` in **User Settings**. Use its exact `tags,label` identifier, including the comma for an untagged process. Copilot tools require that identifier and show the query for confirmation. Use server-side read-only credentials for any process you enable.
+
 ## Commands
 
-All commands are under the **q-pro** category in the Command Palette (<kbd>ctrl</kbd>+<kbd>shift</kbd>+<kbd>p</kbd>).
+Find general commands under **q-pro** in the Command Palette (<kbd>ctrl</kbd>+<kbd>shift</kbd>+<kbd>p</kbd>). Commands that act on a specific sidebar row are available on that row.
 
 | Command                              | Description                                      |
 | ------------------------------------ | ------------------------------------------------ |
 | Connect to Process                   | connect to the selected process                  |
-| Disconnect to Process                | disconnect from the active process               |
+| Disconnect from Process              | disconnect from the active process               |
 | Switch Query Mode                    | cycle Console → Grid → Visualization             |
 | Toggle Unlimited Query               | remove the 10,000-row table limit                |
-| Abort Current Query                  | stop the running query                           |
+| Abort Query and Disconnect           | close the connection running the query           |
 | Add / Edit / Delete Process          | manage process entries                           |
 | Import / Export Processes            | load or save `kest.json`                         |
 | Tag Process                          | assign tags to a process                         |
 | Refresh Processes                    | reload the process list                          |
 | Add / Edit / Delete Discovery Server | manage discovery endpoints                       |
-| Reload Discovery Server              | refresh discovered processes                     |
+| Reload Server Configuration          | reread the saved discovery endpoints             |
 | Refresh Process Explorer             | reload variables from the active process         |
-| Toggle Auto Refresh                  | enable periodic Process Explorer refresh         |
+| Toggle Auto Refresh                  | refresh Process Explorer after each query        |
 | Preview                              | run a preview query on a Process Explorer item   |
 | Insert Active Connection Label       | insert the active connection label at the cursor |
 | Export Notebook                      | export the current q notebook                    |
 | Run Code from Terminal               | execute code from an integrated terminal         |
 | Settings                             | open q-pro settings                              |
-| Rerun Query History                  | repeat a query from history                      |
+| Rerun on Original Process            | repeat a query on its recorded process           |
 
 ## Shortcuts
 

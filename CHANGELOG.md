@@ -1,3 +1,11 @@
+## 5.2.0
+
+- Reorganize the Grid toolbar, show result statistics in the footer, and retain filters and chart settings when refreshing compatible results. Polling follows the connection that produced the result.
+- Simplify the sidebar toolbars and show query toggle states. Process Explorer previews honor the configured limit for tables, lists, and dictionaries.
+- Run notebook cells in order, handle interruption, and preserve text and image outputs when reopening a notebook.
+- Allow agent queries only on processes explicitly listed in User Settings.
+- Update qls to 1.0.8. Restore workspace source configuration, process symbols, and query-block lookup, and correct UTF-16 positions for editor requests.
+
 ## 5.1.1
 
 ### Features
