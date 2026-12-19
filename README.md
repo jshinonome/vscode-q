@@ -8,6 +8,8 @@
 
 Use **Switch Query Mode** to change between Console, Grid, and Visualization output.
 
+If your company exchanges a password for a token, [create or import a JavaScript authentication script](#javascript-authentication).
+
 ## Features
 
 ### Editor
@@ -59,6 +61,7 @@ See the [changelog](https://github.com/jshinonome/vscode-q/blob/main/CHANGELOG.m
 | `q-lang-server.trace.server`                | string  | `off`                                  | LSP trace level: `off`, `messages`, or `verbose`                                                   |
 | `q-lang-server.executablePath`              | string  | `''`                                   | full path to qls in User Settings, including Remote User Settings for a remote window                |
 | `q-processes.cfg.queryMode`                 | string  | `Console`                              | query mode: `Console`, `Grid`, or `Visualization`                                                  |
+| `q-processes.cfg.authProviders`             | object  | `{}`                                   | named JavaScript login scripts on the extension host, configured in User Settings |
 | `q-processes.cfg.queryGridDecimals`         | number  | `3`                                    | decimal places in Grid mode                                                                        |
 | `q-discovery-server.cfg.refreshInterval`    | number  | `30`                                   | discovery server refresh interval (minutes)                                                        |
 | `q-terminal.cfg.qBinary`                    | string  | `q`                                    | q executable name or full path                                                                     |
@@ -73,6 +76,94 @@ See the [changelog](https://github.com/jshinonome/vscode-q/blob/main/CHANGELOG.m
 | `q-kuki.kukiRoot`                           | string  | `''`                                   | path to kuki root for additional built-in function analysis (defaults to `~/kuki` or `$KUKI_PATH`) |
 
 **Export Processes** writes a JSON array of connection configurations. The suggested filename is `q-server-cfg.json`. **Import Processes** validates the entire file before saving. If the extension detects a damaged saved configuration, it keeps a backup when you next save. kuki configuration uses `kuki.json` ([schema](schemas/kuki.json)).
+
+## JavaScript authentication
+
+Use a JavaScript module to sign in through a company API before connecting to a q process. You control the request and response format. The extension calls your function and uses the returned credentials for the q IPC login.
+
+### Create or import a script
+
+1. Open **Add Process** or **Edit Process** and fill in the q host, port and username. Enable TLS if the q service supports it.
+2. Under **Authentication**, choose **Create script…** for a starter file or **Import script…** for an existing `.mjs` file. Give it a name such as `Company SSO`. The same actions are available in the Command Palette as **q-pro: Create Authentication Script** and **q-pro: Import Authentication Script**.
+3. If you created a script, replace the example endpoint, request fields and response mapping. Save the file. Select its name under **Method**.
+4. Choose **Test authentication** to run the script and validate the result. Review the script path, account and destination before trusting it. Enter the login password in the VS Code prompt, or leave it blank if the script handles sign-in itself.
+5. Save the process and connect. This step verifies the returned credentials with the q server. You can select the same script for other processes.
+
+Import registers the file at its current path. Keep the file and its dependencies together on the machine running the extension. For Remote SSH, WSL or a dev container, use a path on that host. Registration only records the path. Test or connect to execute the script.
+
+**Migrating from the former custom authentication extension** — edit each affected process and select a script or explicitly choose **Username and password**. Connections are blocked until you choose a method. Enter your password again when prompted.
+
+### Write your login function
+
+Export one function as the default export of your `.mjs` file. This example posts JSON to a company login service. Replace the example values with the ones supplied by your administrator.
+
+```js
+export default async function authenticate({ username, password }) {
+  const response = await fetch('https://login.example.invalid/token', {
+    method: 'POST',
+    redirect: 'error',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      username,
+      password,
+      domain: 'CORPORATE',
+      resource_uri: 'https://kdb.example.com',
+      auth_uri: 'https://login.example.com',
+    }),
+  });
+  if (!response.ok) throw new Error('Sign-in failed');
+  const data = await response.json();
+  return { user: username, password: data.access_token, expiresIn: data.expires_in };
+}
+```
+
+For an API that expects a form, use `body: new URLSearchParams({ username, password, domain: 'CORPORATE' })` and remove the JSON content-type header. For a nested response, map the token from the appropriate field, such as `data.session.token`.
+
+| Function input | Meaning |
+| --- | --- |
+| `username`, `password` | Login name from Process Config and the password from the VS Code prompt or secure storage |
+| `host`, `port`, `label` | Destination hostname, numeric port and process label |
+
+Return an object or a promise resolving to one. The required `user` and `password` fields are the **q IPC credentials**. For token login, return the token as `password`. Both must be nonempty printable ASCII strings. The user name cannot contain a colon. Throw an error to stop the connection if sign-in fails.
+
+The optional `expiresIn` is the token lifetime in seconds as a positive number. With **Trust and Remember**, the extension can reuse the token for reconnects until 30 seconds before expiry. Omit `expiresIn` for single-use tokens. **Test authentication** bypasses the token cache. An open q connection continues to use its existing session.
+
+### Reuse a company library
+
+Standard JavaScript imports work relative to the script. For example, keep `company-login.mjs` beside `q-auth.mjs` and put this adapter in `q-auth.mjs`.
+
+```js
+import { login } from './company-login.mjs';
+
+export default async function authenticate({ username, password, host, port }) {
+  const session = await login(username, password, { host, port });
+  return { user: session.account, password: session.token };
+}
+```
+
+If the library already exports a compatible function, your entire adapter can be `export { login as default } from './company-login.mjs';`. Install any npm dependencies alongside your module. Each run loads the module in a fresh Node.js process with the script directory as its working directory.
+
+### Settings and credentials
+
+To change the path or timeout, edit **Preferences: Open User Settings (JSON)**. The import command creates an entry like this. Use an absolute path, for example `C:/Users/jo/q/auth.mjs` on Windows. The timeout defaults to 30 seconds and accepts 1–3600.
+
+```json
+{
+  "q-processes.cfg.authProviders": {
+    "Company SSO": {
+      "type": "javascript",
+      "path": "/home/jo/.q/auth.mjs",
+      "timeout": 30
+    }
+  }
+}
+```
+
+- **Use Once** runs the script for the current attempt. **Trust and Remember** saves the login password in VS Code SecretStorage after the script succeeds. Returned tokens live in memory. Run **q-pro: Forget Authentication Script Credentials** to clear all remembered script passwords and cached tokens. Disconnect and reconnect to sign in again.
+- Review the script and its dependencies before trusting them. They run with your user permissions and can read the supplied password. Changes to the main script, provider path, account, host, port, label or TLS selection require approval for that combination. Changes to imported helpers alone do not trigger another trust prompt. Keep scripts and dependencies in a directory you control.
+- The login service should use HTTPS. The **Enable TLS** checkbox controls the separate q connection. With TLS enabled, script connections check the q server certificate before sending the token. With TLS disabled, the returned credentials travel in clear text.
+- **Export Processes** includes the provider name for script connections. Register the provider under the same name on another machine before connecting. Standard password connections can include their passwords in the exported file.
+- If a script fails, check its default export, imports, API response fields and timeout. The extension suppresses script output and exception text to keep credentials out of logs. Use **Test authentication** after editing a helper to force a fresh run.
 
 ## Language server
 
@@ -226,6 +317,9 @@ Find general commands under **q-pro** in the Command Palette (<kbd>ctrl</kbd>+<k
 | Toggle Unlimited Query               | remove the 10,000-row table limit                |
 | Abort Query and Disconnect           | close the connection running the query           |
 | Add / Edit / Delete Process          | manage process entries                           |
+| Create Authentication Script         | generate and register a starter `.mjs` file        |
+| Import Authentication Script         | register an existing login module by path         |
+| Forget Authentication Script Credentials | clear saved script passwords and cached tokens |
 | Import / Export Processes            | load or save process configuration JSON                         |
 | Edit Process Tags                    | assign tags to a process                         |
 | Refresh Processes                    | reload the process list                          |

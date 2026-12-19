@@ -1,3 +1,7 @@
+## 6.0.1
+
+- Create or import a JavaScript authentication script in Process Config. Test a company sign-in, remember the login password in VS Code SecretStorage and reuse expiring tokens on reconnect. The previous authentication extension has been retired. Edit existing custom-auth processes to select a replacement method.
+
 ## 6.0.0
 
 - Visualization preserves wide long identifiers, loads q character columns, and formats UTC timestamps and split columns correctly. Grid retains row-number sorting across different query schemas and loads nested table rows one page at a time. Process Config preserves re-entered legacy tags and restores the generated label when a custom label is cleared.
