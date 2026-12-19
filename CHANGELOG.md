@@ -1,6 +1,7 @@
 ## 6.0.1
 
 - Create or import a JavaScript authentication script in Process Config. Test a company sign-in, remember the login password in VS Code SecretStorage and reuse expiring tokens on reconnect. The previous authentication extension has been retired. Edit existing custom-auth processes to select a replacement method.
+- The qls 2.0.2 release workflow downloads the wheels before setting up uv, uses Node.js 24 and skips dependency caching during publication.
 
 ## 6.0.0
 
