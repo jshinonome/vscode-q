@@ -61,7 +61,7 @@ See the [changelog](https://github.com/jshinonome/vscode-q/blob/main/CHANGELOG.m
 | `q-lang-server.trace.server`                | string  | `off`                                  | LSP trace level: `off`, `messages`, or `verbose`                                                   |
 | `q-lang-server.executablePath`              | string  | `''`                                   | full path to qls in User Settings, including Remote User Settings for a remote window                |
 | `q-processes.cfg.queryMode`                 | string  | `Console`                              | query mode: `Console`, `Grid`, or `Visualization`                                                  |
-| `q-processes.cfg.authProviders`             | object  | `{}`                                   | named JavaScript login scripts on the extension host, configured in User Settings |
+| `q-processes.cfg.authProviders`             | object  | `{}`                                   | optional login scripts referenced by absolute path in User Settings |
 | `q-processes.cfg.queryGridDecimals`         | number  | `3`                                    | decimal places in Grid mode                                                                        |
 | `q-discovery-server.cfg.refreshInterval`    | number  | `30`                                   | discovery server refresh interval (minutes)                                                        |
 | `q-terminal.cfg.qBinary`                    | string  | `q`                                    | q executable name or full path                                                                     |
@@ -89,7 +89,17 @@ Use a JavaScript module to sign in through a company API before connecting to a 
 4. Choose **Test authentication** to run the script and validate the result. Review the script path, account and destination before trusting it. Enter the login password in the VS Code prompt, or leave it blank if the script handles sign-in itself.
 5. Save the process and connect. This step verifies the returned credentials with the q server. You can select the same script for other processes.
 
-Import registers the file at its current path. Keep the file and its dependencies together on the machine running the extension. For Remote SSH, WSL or a dev container, use a path on that host. Registration only records the path. Test or connect to execute the script.
+**Import script…** copies the selected file into the vscode-q config folder. Choose **Open Copy** in the notification to review or edit the copy that will run. Moving, editing or deleting the original has no effect on the copy. **Create script…** uses the file at the location you choose in the save dialog. Neither command writes to VS Code settings or runs the script. Use **Test authentication** or connect to execute it.
+
+Each provider has its own `auth-providers/<provider name>/` folder inside the vscode-q config directory. For Remote SSH, WSL or a dev container, look on the extension host.
+
+| Platform | Default provider directory |
+| --- | --- |
+| Linux | `~/.config/vscode-q-professional-nodejs/auth-providers/` (uses `$XDG_CONFIG_HOME` when set) |
+| macOS | `~/Library/Preferences/vscode-q-professional-nodejs/auth-providers/` |
+| Windows | `%APPDATA%\vscode-q-professional-nodejs\Config\auth-providers` |
+
+The provider's `provider.json` records its script path and timeout in seconds. To remove a registration, move its folder out of `auth-providers` and reopen Process Config. Keep a backup of any edits to the copied files.
 
 **Migrating from the former custom authentication extension** — edit each affected process and select a script or explicitly choose **Username and password**. Connections are blocked until you choose a method. Enter your password again when prompted.
 
@@ -141,11 +151,13 @@ export default async function authenticate({ username, password, host, port }) {
 }
 ```
 
-If the library already exports a compatible function, your entire adapter can be `export { login as default } from './company-login.mjs';`. Install any npm dependencies alongside your module. Each run loads the module in a fresh Node.js process with the script directory as its working directory.
+If the library already exports a compatible function, your entire adapter can be `export { login as default } from './company-login.mjs';`. Each run loads the module in a fresh Node.js process with the script directory as its working directory.
+
+Import follows explicit relative JavaScript imports such as `./company-login.mjs` and copies the referenced `.mjs`, `.js` and `.cjs` files under the source directory. Keep those files inside that directory and avoid symlinks. For npm packages, computed imports, CommonJS `require()` calls or data files, supply the dependencies alongside the copy or use the original project path in User Settings.
 
 ### Settings and credentials
 
-To change the path or timeout, edit **Preferences: Open User Settings (JSON)**. The import command creates an entry like this. Use an absolute path, for example `C:/Users/jo/q/auth.mjs` on Windows. The timeout defaults to 30 seconds and accepts 1–3600.
+To run a module directly from its original path, add a provider in **Preferences: Open User Settings (JSON)**. Existing entries continue to work and take precedence over a local copy with the same name. Workspace settings cannot register scripts. Use an absolute path, for example `C:/Users/jo/q/auth.mjs` on Windows. The timeout defaults to 30 seconds and accepts 1–3600.
 
 ```json
 {
@@ -318,7 +330,7 @@ Find general commands under **q-pro** in the Command Palette (<kbd>ctrl</kbd>+<k
 | Abort Query and Disconnect           | close the connection running the query           |
 | Add / Edit / Delete Process          | manage process entries                           |
 | Create Authentication Script         | generate and register a starter `.mjs` file        |
-| Import Authentication Script         | register an existing login module by path         |
+| Import Authentication Script         | copy a login module into the vscode-q config folder |
 | Forget Authentication Script Credentials | clear saved script passwords and cached tokens |
 | Import / Export Processes            | load or save process configuration JSON                         |
 | Edit Process Tags                    | assign tags to a process                         |

@@ -1,3 +1,7 @@
+## 6.0.2
+
+- **Create Authentication Script** and **Import Authentication Script** now register providers in the vscode-q config folder, avoiding errors when VS Code refuses to write User Settings. Import saves a private copy of the script and its local JavaScript imports. Choose **Open Copy** to edit the file that runs. Existing User Settings providers still work.
+
 ## 6.0.1
 
 - Create or import a JavaScript authentication script in Process Config. Test a company sign-in, remember the login password in VS Code SecretStorage and reuse expiring tokens on reconnect. The previous authentication extension has been retired. Edit existing custom-auth processes to select a replacement method.
