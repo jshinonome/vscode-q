@@ -1,3 +1,43 @@
+## 6.1.0
+
+### Editor and results
+
+- Keep the editor’s query target at the top of the file. Switch modes quietly and turn off Unlimited Query or Unwrapped Query from the status bar.
+- Grid and Visualization flag the previous result after a failed query. Grid confirms copies on the button and lets you switch chart rows from the footer when filters are active.
+- Escape closes settings, menus and query previews and restores focus. Process Config enables Save after an edit and shows progress while saving.
+- Refresh the extension logo and add light and dark SVG icons for `.q`, `.k` and `.qnb` files. Panel tabs now have distinct icons, and standard sidebar actions follow the VS Code icon theme.
+- Visualization follows the VS Code theme, remembers settings and recent query layouts, and shows result details and a query preview in the footer.
+- Notebook tables have sticky headers with q types, nested value inspection and a compact result summary. Copy saved rows as CSV or open them in a separate Grid without rerunning the query. Charts use Grid colors and q errors expand on demand.
+
+- Grid sizes columns from a sample, shows filter icons on hover or focus and clears filters without resetting the layout. Cells briefly highlight after a copy or a polling update.
+- Dim disconnected processes, use theme colors for sidebar states and shorten execution times. The active-process history filter hides repeated process names.
+- Grid keeps **Copy CSV** one click away and groups downloads under its arrow. Right-click a column header for statistics, grouping and highlights. Shift-click a range to see selection statistics.
+- Processes shows connected counts by tag. Explorer and Discovery keep details on hover. Repeated queries in History expand to individual execution times and durations.
+
+### Connections and credentials
+
+- Choose a saved profile, direct login or script from **Sign in with** in Process Config. The compact process and Discovery forms show the current storage method and put **Test connection** beside Save. Existing configuration formats and defaults are unchanged.
+- Process and Discovery logins default to the legacy plaintext file format. Choose per-login prompting, session memory or VS Code SecretStorage instead. Legacy migration is opt-in. Existing secure passwords stay secure.
+- Open **Manage Credentials** from Processes, Discovery or either configuration editor. Filter by storage or **Needs attention**, test logins, change shared passwords, revoke individual approvals, retry failed updates and optionally move selected file passwords to SecretStorage.
+- Discovery Config now matches Process Config. Both editors link to credential management. Connected processes flag when a login change requires reconnection.
+- Restore prior secure credentials if a configuration write fails. Retire tracked approvals from earlier script versions after successful replacement. Verify shared password changes once for all listed destinations.
+- Connect and disconnect tag groups, see login and round-trip times, configure connection and query timeouts and optionally queue interactive queries per process.
+- Test a connection for version and latency, diagnose failures and optionally reconnect after unexpected disconnections. The Processes sidebar adds per-process disconnect, favorites, duplication, a connected filter, environment colors and elapsed query times.
+
+### Queries and analysis
+
+- Run parameterized queries and compare results across multiple processes. Grid adds optional local pin restoration, grouping and aggregation, q table copy and display formats.
+- Bind open q and k documents to a process and see the query target and duration in the editor. Optional confirmations cover suspected production writes and large unlimited results.
+- Search Explorer columns, inspect schema changes, copy symbols, generate qSQL and request row counts or partitions.
+- Browse Query History by date, filter by process and compare run times. Name, organize, export and import favorite queries.
+- Compare pinned Grids by key, freeze and highlight columns, inspect filtered column statistics, reset layouts and export Excel workbooks. Grid also restores recent layouts, copies selected ranges and can apply its filters and sorting to charts.
+
+### Fixes
+
+- A wrapped q error now cancels queued queries on the same connection. A table that arrives after switching to Console appears there as a preview without running the query again.
+- Grid and Visualization preserve positive and negative infinity separately from null. **Copy rows as q** preserves typed nulls and infinities.
+- Grid follows theme changes while open. A delayed clipboard confirmation or configuration save no longer affects a newer result or editor.
+
 ## 6.0.2
 
 - **Create Authentication Script** and **Import Authentication Script** now register providers in the vscode-q config folder, avoiding errors when VS Code refuses to write User Settings. Import saves a private copy of the script and its local JavaScript imports. Choose **Open Copy** to edit the file that runs. Existing User Settings providers still work.
