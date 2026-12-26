@@ -1,3 +1,7 @@
+## 6.1.1
+
+- Start with a runnable q query and a Grid screenshot on the Marketplace. Find detailed setup, authentication, notebook, agent and language server instructions in the linked guides.
+
 ## 6.1.0
 
 ### Editor and results

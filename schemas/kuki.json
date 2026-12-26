@@ -1,0 +1,90 @@
+{
+  "$schema": "http://json-schema.org/draft-04/schema#",
+  "title": "JSON schema for KUKI kuki.json files",
+  "type": "object",
+  "properties": {
+    "name": {
+      "description": "The name of the package.",
+      "type": "string",
+      "maxLength": 214,
+      "minLength": 1,
+      "pattern": "^(?:@(?:[a-z0-9-*~][a-z0-9-*._~]*)?/)?[a-z0-9-~][a-z0-9-._~]*$"
+    },
+    "version": {
+      "description": "Version should use semantic versioning per https://semver.org/.",
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "keywords": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "homepage": {
+      "description": "The url to the project homepage.",
+      "type": "string"
+    },
+    "license": {
+      "type": "string",
+      "description": "Specify a license for your package so that people know how they are permitted to use it, and any restrictions you're placing on it."
+    },
+    "author": {
+      "type": "string"
+    },
+    "type": {
+      "type": "string",
+      "enum": [
+        "q",
+        "k",
+        "k9"
+      ],
+      "default": "q"
+    },
+    "repository": {
+      "description": "Specify the place where your code lives. This is helpful for people who want to contribute.",
+      "type": [
+        "object",
+        "string"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "url": {
+          "type": "string"
+        },
+        "directory": {
+          "type": "string"
+        }
+      }
+    },
+    "scripts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "dependencies": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "readme": {
+      "type": "string"
+    },
+    "publishConfig": {
+      "type": [
+        "object"
+      ],
+      "properties": {
+        "registry": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
