@@ -1,3 +1,13 @@
+## 6.2.0
+
+### q language server 2.1.0
+
+- Bind an editor to a process to get completions, hovers, definitions and partition warnings for that connection, even when another process is active.
+- Follow columns through qSQL projections with **F12** and **Shift+F12**. Rename an alias with **F2** without changing its source column.
+- Keep editing while qls indexes the workspace in the background. Check progress and the running server version with **q-pro: Language Server Status**.
+- Enable **Editor: Format On Type** to indent new lines and align closing brackets in q and k files.
+- VS Code now warns when it finds an older or unrecognized server. To get these features, run `pip install --upgrade q-lang-server` and then **Developer: Reload Window**.
+
 ## 6.1.1
 
 - Start with a runnable q query and a Grid screenshot on the Marketplace. Find detailed setup, authentication, notebook, agent and language server instructions in the linked guides.

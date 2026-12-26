@@ -40,7 +40,7 @@ For a longer time series like the one below, **Grid & Chart** can plot just the 
 Syntax highlighting works out of the box. Install the optional **q language server (qls)** for completion, diagnostics, formatting and **F12** navigation, even when you’re offline.
 
 ```sh
-pip install q-lang-server
+pip install --upgrade q-lang-server
 ```
 
 Run **Developer: Reload Window**, then **q-pro: Language Server Status** to verify which executable VS Code found. See [qls setup and workspace indexing](docs/language-server.md) for other installation options.
